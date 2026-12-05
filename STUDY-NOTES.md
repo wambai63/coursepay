@@ -5,7 +5,7 @@
 **How is the database structured?**
 - MongoDB database called `coursepay`, with 4 collections:
   - `users` – name, email, phone, account type, role, hashed password
-  - `classes` – title, price, ages, category, sessions (with spots left), instructor
+  - `classes` – title, price, ages, category, sessions (with spots left), lecturer (name and role)
   - `orders` – parent details, students, classes booked, total, payment and booking status
   - `contactmessages` – messages from the contact form
 
@@ -15,6 +15,15 @@
 - Prices are whole naira numbers, to avoid decimal errors.
 - Orders save the class title and price at booking time, so later price changes don't alter old orders.
 - Emails and order references are unique, and searched fields are indexed for speed.
+- Every class must have a lecturer; the database rejects a class without one.
+
+**How is "students enrolled" worked out?**
+- It isn't stored. The server adds up the seats booked for each class across all orders every time classes are loaded.
+- So it's always accurate and can't go out of date.
+
+**How do you limit bookings to 5 children?**
+- One booking can include at most 5 children, and at most 5 seats per class.
+- The website stops you adding a 6th child, and the server rejects it too, so the limit can't be bypassed.
 
 **Explain your routes.**
 - **GET** reads data: `GET /api/classes` lists classes; `GET /api/orders/mine` shows my orders.

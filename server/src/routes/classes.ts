@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import type { QueryFilter, PipelineStage } from 'mongoose'
 import { Course, type CourseFields } from '../models/Course.js'
+import { Order } from '../models/Order.js'
 import { requireAdmin } from '../middleware/auth.js'
 import { notFound } from '../lib/errors.js'
 import { classQuerySchema, courseSchema } from '../lib/validation.js'
@@ -12,6 +13,19 @@ const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** Turn the aggregation output (with _id) into the same shape as toJSON */
 const shape = ({ _id, __v: _v, ...rest }: Record<string, unknown>) => ({ id: _id, ...rest })
+
+/**
+ * Students enrolled per class: the seats booked across all orders.
+ * Worked out from the orders each time, so it never drifts out of date.
+ */
+async function enrolmentCounts(classIds: string[]) {
+  const rows = await Order.aggregate<{ _id: string; count: number }>([
+    { $unwind: '$items' },
+    { $match: { 'items.classId': { $in: classIds } } },
+    { $group: { _id: '$items.classId', count: { $sum: '$items.quantity' } } },
+  ])
+  return new Map(rows.map((r) => [r._id, r.count]))
+}
 
 /**
  * GET /api/classes
@@ -58,7 +72,8 @@ classesRouter.get('/', async (req, res) => {
     { $project: { hasSessions: 0, __v: 0 } },
   ]
   const results = await Course.aggregate(pipeline)
-  res.json(results.map(shape))
+  const enrolled = await enrolmentCounts(results.map((c) => c._id as string))
+  res.json(results.map((c) => ({ ...shape(c), enrolledCount: enrolled.get(c._id) ?? 0 })))
 })
 
 /** GET /api/classes/:idOrSlug */
@@ -66,7 +81,8 @@ classesRouter.get('/:idOrSlug', async (req, res) => {
   const { idOrSlug } = req.params
   const course = await Course.findOne({ $or: [{ _id: idOrSlug }, { slug: idOrSlug }] })
   if (!course) throw notFound('Class')
-  res.json(course)
+  const enrolled = await enrolmentCounts([course.id as string])
+  res.json({ ...course.toJSON(), enrolledCount: enrolled.get(course.id as string) ?? 0 })
 })
 
 /** POST /api/classes  (admin) */

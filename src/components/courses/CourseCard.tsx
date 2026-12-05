@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
-import { Clock, Plus, Users } from 'lucide-react'
+import { Clock, GraduationCap, Plus, UserCheck, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { useAddToCart } from '@/hooks/useAddToCart'
-import { formatAgeRange, formatNaira } from '@/lib/currency'
+import { formatAgeRange, formatEnrolled, formatNaira } from '@/lib/currency'
 import type { CourseClass } from '@/types'
 
 /**
@@ -41,6 +41,14 @@ export function CourseCard({ course }: { course: CourseClass }) {
         </h3>
         <p className="mt-1.5 line-clamp-2 text-base leading-relaxed text-muted">{course.description}</p>
 
+        <p className="mt-3 flex items-center gap-1.5 text-sm text-ink">
+          <GraduationCap className="size-4 shrink-0 text-brand" aria-hidden />
+          <span className="truncate">
+            <span className="sr-only">Lecturer: </span>
+            {course.instructor.name}
+          </span>
+        </p>
+
         <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink">
           <div className="flex items-center gap-1.5">
             <dt className="sr-only">Age range</dt>
@@ -52,6 +60,13 @@ export function CourseCard({ course }: { course: CourseClass }) {
             <Clock className="size-4 text-brand" aria-hidden />
             <dd>{course.duration}</dd>
           </div>
+          {course.enrolledCount !== undefined && (
+            <div className="flex items-center gap-1.5">
+              <dt className="sr-only">Enrolment</dt>
+              <UserCheck className="size-4 text-brand" aria-hidden />
+              <dd className="tabular">{formatEnrolled(course.enrolledCount)}</dd>
+            </div>
+          )}
         </dl>
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">

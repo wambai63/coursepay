@@ -38,10 +38,14 @@ const courseSchema = new Schema(
     sessions: { type: [sessionSchema], default: [] },
     deliveryMode: { type: String, enum: DELIVERY_MODES, required: true },
     location: String,
-    instructor: { type: new Schema({ name: String, role: String }, { _id: false }), default: undefined },
+    // The lecturer who teaches the class
+    instructor: {
+      type: new Schema({ name: { type: String, required: true }, role: { type: String, required: true } }, { _id: false }),
+      required: true,
+    },
     learningOutcomes: { type: [String], default: [] },
     requirements: { type: [String], default: [] },
-    maxSeatsPerBooking: { type: Number, required: true, min: 1 },
+    maxSeatsPerBooking: { type: Number, required: true, min: 1, max: 5 },
     featured: { type: Boolean, default: false },
     listedAt: { type: String, required: true },
   },

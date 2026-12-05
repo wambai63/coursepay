@@ -33,7 +33,7 @@ and add the site's address to `CORS_ORIGIN` in the server's `.env`.
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Start with auto-reload |
-| `npm run seed` | Load classes from `../src/data/classes.ts`, create the demo account (and an admin if `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` are set). Re-running resets `spotsLeft`. |
+| `npm run seed` | Load classes from `../src/data/classes.ts`, create the demo account (and an admin if `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` are set). Safe to re-run: sessions keep their current spots left. |
 | `npm run build` / `npm start` | Compile to `dist/` and run it in production |
 
 ## Endpoints

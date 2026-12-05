@@ -27,7 +27,7 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
         type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Search classes, subjects, instructors"
+        placeholder="Search classes, subjects, lecturers"
         autoComplete="off"
         enterKeyHint="search"
         className="h-14 w-full rounded-full bg-white pl-13 pr-12 text-base text-ink ring-1 ring-inset ring-line transition-shadow duration-200 placeholder:text-muted/80 hover:ring-brand/30 focus:outline-none focus:ring-2 focus:ring-brand [&::-webkit-search-cancel-button]:hidden"

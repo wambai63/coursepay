@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MAX_CHILDREN_PER_BOOKING } from './booking'
 
 const nigerianPhone = /^(\+?234|0)[789][01]\d{8}$/
 
@@ -57,7 +58,10 @@ export const checkoutDetailsSchema = z.object({
   parentName: fullName,
   email,
   phone,
-  students: z.array(studentSchema).min(1, 'Add at least one student'),
+  students: z
+    .array(studentSchema)
+    .min(1, 'Add at least one student')
+    .max(MAX_CHILDREN_PER_BOOKING, `You can book for up to ${MAX_CHILDREN_PER_BOOKING} children at a time`),
   notes: z.string().trim().max(500, 'Keep notes under 500 characters'),
 })
 export type CheckoutDetailsValues = z.infer<typeof checkoutDetailsSchema>

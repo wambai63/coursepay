@@ -17,3 +17,6 @@ const dateFormatter = new Intl.DateTimeFormat('en-NG', {
 export const formatShortDate = (iso: string) => dateFormatter.format(new Date(`${iso}T00:00:00`))
 
 export const formatAgeRange = (min: number, max: number) => `Ages ${min}–${max}`
+
+/** "1 student enrolled", "24 students enrolled" */
+export const formatEnrolled = (n: number) => `${n.toLocaleString('en-NG')} ${n === 1 ? 'student' : 'students'} enrolled`

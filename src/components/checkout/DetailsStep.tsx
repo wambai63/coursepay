@@ -85,7 +85,7 @@ export function DetailsStep({ maxStudents, onBack, onNext }: { maxStudents: numb
             </h2>
             <p className="mt-1 text-base text-muted">
               {maxStudents > 1
-                ? `Add up to ${maxStudents} children, one for each seat in your cart.`
+                ? `Add up to ${maxStudents} children, one for each seat in your cart (maximum 5 per booking).`
                 : 'Who will be attending?'}
             </p>
           </div>

@@ -12,6 +12,7 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState, LoadingState } from '@/components/ui/States'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { api, ApiError, errorMessage } from '@/lib/api'
+import { MAX_CHILDREN_PER_BOOKING } from '@/lib/booking'
 import { formatNaira } from '@/lib/currency'
 import { resolveCartLines, useCart } from '@/store/cart'
 import { useCheckout, type CheckoutStep } from '@/store/checkout'
@@ -143,7 +144,7 @@ export default function CheckoutPage() {
                 {safeStep === 'details' && (
                   <>
                     <h1 className="mb-8 text-3xl font-bold tracking-[-0.025em]">Your details</h1>
-                    <DetailsStep maxStudents={Math.max(1, seats)} onBack={() => go('review')} onNext={() => go('payment')} />
+                    <DetailsStep maxStudents={Math.min(MAX_CHILDREN_PER_BOOKING, Math.max(1, seats))} onBack={() => go('review')} onNext={() => go('payment')} />
                   </>
                 )}
 

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { motion } from 'framer-motion'
-import { ArrowLeft, CheckCircle2, Clock, MapPin, Monitor, PackageOpen, UserRound, Users } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Clock, MapPin, Monitor, PackageOpen, UserCheck, Users } from 'lucide-react'
 import { BookingPanel } from '@/components/courses/BookingPanel'
 import { CourseCard } from '@/components/courses/CourseCard'
 import { EASE_OUT, RevealGroup, RevealItem } from '@/components/motion/Reveal'
@@ -9,7 +9,7 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States'
 import { isCatalogueLoading, useCatalogue } from '@/store/catalogue'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { formatAgeRange } from '@/lib/currency'
+import { formatAgeRange, formatEnrolled } from '@/lib/currency'
 
 export default function ClassDetailsPage() {
   const { id = '' } = useParams()
@@ -59,6 +59,9 @@ export default function ClassDetailsPage() {
       label: course.deliveryMode === 'Online' ? 'Delivery' : 'Location',
       value: course.deliveryMode === 'Online' ? 'Live online' : course.location ?? 'In-person',
     },
+    ...(course.enrolledCount !== undefined
+      ? [{ icon: UserCheck, label: 'Enrolled', value: formatEnrolled(course.enrolledCount).replace(' enrolled', '') }]
+      : []),
   ]
 
   return (
@@ -97,9 +100,9 @@ export default function ClassDetailsPage() {
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink">{course.description}</p>
           </header>
 
-          <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {facts.map(({ icon: Icon, label, value }) => (
-              <div key={label} className="flex items-start gap-3 rounded-xl bg-lavender-card p-4 last:max-sm:col-span-2">
+              <div key={label} className="flex items-start gap-3 rounded-xl bg-lavender-card p-4">
                 <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <div>
                   <dt className="text-[0.8125rem] text-muted">{label}</dt>
@@ -159,9 +162,8 @@ export default function ClassDetailsPage() {
                   Instructor and schedule
                 </h2>
                 <div className="rounded-[1.25rem] bg-lavender-card p-6">
-                  <h3 className="text-sm font-semibold text-muted">Instructor</h3>
-                  {course.instructor ? (
-                    <div className="mt-3 flex items-center gap-3">
+                  <h3 className="text-sm font-semibold text-muted">Lecturer</h3>
+                  <div className="mt-3 flex items-center gap-3">
                       <span className="flex size-12 items-center justify-center rounded-full bg-brand text-base font-bold text-white" aria-hidden>
                         {course.instructor.name
                           .split(' ')
@@ -174,12 +176,6 @@ export default function ClassDetailsPage() {
                         <p className="text-sm text-muted">{course.instructor.role}</p>
                       </div>
                     </div>
-                  ) : (
-                    <p className="mt-3 flex items-center gap-2 text-base text-ink">
-                      <UserRound className="size-5 text-brand" aria-hidden />
-                      Instructor to be announced
-                    </p>
-                  )}
                 </div>
                 <div className="rounded-[1.25rem] bg-lavender-card p-6">
                   <h3 className="text-sm font-semibold text-muted">Schedule</h3>

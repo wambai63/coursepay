@@ -1,7 +1,8 @@
 /**
  * Loads the class catalogue from the frontend (src/data/classes.ts) into
  * MongoDB and creates the demo account. Safe to run more than once: classes
- * are replaced by id, which also resets their spotsLeft to the catalogue values.
+ * are replaced by id; each session keeps its current spotsLeft (new sessions
+ * start with the catalogue value).
  *
  *   npm run seed
  *
@@ -46,8 +47,22 @@ async function main() {
   // Build indexes (unique email, unique order reference, text search, …)
   await Promise.all([Course.syncIndexes(), User.syncIndexes(), Order.syncIndexes(), ContactMessage.syncIndexes()])
 
-  const ops = classes.map(({ id, ...rest }) => ({
-    replaceOne: { filter: { _id: id }, replacement: { _id: id, ...rest }, upsert: true },
+  // Keep the live "spots left" for sessions that already exist, so re-seeding
+  // to update class details never gives away seats that were already booked
+  const existing = await Course.find({}, { sessions: 1 }).lean()
+  const liveSpots = new Map(
+    existing.flatMap((c) => c.sessions.map((s) => [`${c._id}::${s.id}`, s.spotsLeft] as const)),
+  )
+  const ops = classes.map(({ id, sessions, ...rest }) => ({
+    replaceOne: {
+      filter: { _id: id },
+      replacement: {
+        _id: id,
+        ...rest,
+        sessions: sessions.map((s) => ({ ...s, spotsLeft: liveSpots.get(`${id}::${s.id}`) ?? s.spotsLeft })),
+      },
+      upsert: true,
+    },
   }))
   const result = await Course.bulkWrite(ops)
   console.log(`Classes: ${result.upsertedCount} added, ${result.modifiedCount} updated (${classes.length} total)`)

@@ -5,6 +5,9 @@
 import { z } from 'zod'
 import { CATEGORIES, DELIVERY_MODES } from '../models/Course.js'
 
+/** Most children one booking can include (the website uses the same number) */
+export const MAX_CHILDREN_PER_BOOKING = 5
+
 const nigerianPhone = /^(\+?234|0)[789][01]\d{8}$/
 const phone = z
   .string()
@@ -50,7 +53,8 @@ export const createOrderSchema = z.object({
   phone,
   students: z
     .array(z.object({ name: fullName, age: z.number().int().min(3).max(18) }))
-    .min(1, 'Add at least one student'),
+    .min(1, 'Add at least one student')
+    .max(MAX_CHILDREN_PER_BOOKING, `You can book for up to ${MAX_CHILDREN_PER_BOOKING} children at a time`),
   notes: z.string().trim().max(500).optional(),
   paymentMethod: z.enum(['card', 'transfer']),
   items: z
@@ -58,7 +62,11 @@ export const createOrderSchema = z.object({
       z.object({
         classId: z.string().min(1),
         sessionId: z.string().optional(),
-        quantity: z.number().int().min(1),
+        quantity: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_CHILDREN_PER_BOOKING, `Up to ${MAX_CHILDREN_PER_BOOKING} seats per class in one booking`),
       }),
     )
     .min(1, 'Your cart is empty'),
@@ -116,10 +124,10 @@ export const courseSchema = z.object({
   sessions: z.array(session).default([]),
   deliveryMode: z.enum(DELIVERY_MODES),
   location: z.string().optional(),
-  instructor: z.object({ name: z.string(), role: z.string() }).optional(),
+  instructor: z.object({ name: z.string().min(1, 'Enter the lecturer’s name'), role: z.string().min(1) }),
   learningOutcomes: z.array(z.string()).default([]),
   requirements: z.array(z.string()).default([]),
-  maxSeatsPerBooking: z.number().int().positive(),
+  maxSeatsPerBooking: z.number().int().positive().max(MAX_CHILDREN_PER_BOOKING),
   featured: z.boolean().default(false),
   listedAt: z.string(),
 })

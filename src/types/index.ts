@@ -42,10 +42,13 @@ export type CourseClass = {
   sessions: ClassSession[]
   deliveryMode: DeliveryMode
   location?: string
-  instructor?: Instructor
+  /** The lecturer who teaches the class */
+  instructor: Instructor
   learningOutcomes: string[]
   requirements: string[]
   maxSeatsPerBooking: number
+  /** Seats booked across all orders, worked out by the server */
+  enrolledCount?: number
   featured: boolean
   /** ISO date the class was listed, used for "Newest" sorting */
   listedAt: string
