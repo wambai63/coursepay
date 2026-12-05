@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Course Pay design tokens
+   Brand colours are fixed by the brand brief; everything downstream
+   references these tokens rather than raw hex values.
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #4816a8;
+  --color-brand-deep: #32106f;
+  --color-ink-heading: #211044;
+  --color-accent: #ff9d16;
+  --color-accent-text: #e8830a; /* brand orange for large text on white, 3:1 */
+  --color-lavender: #f4f0ff;
+  --color-lavender-card: #faf8ff;
+  --color-lavender-strong: #e9e1ff;
+  --color-ink: #211b2d;
+  --color-muted: #716b7c;
+  --color-line: #eae4f4;
+  --color-success: #18845b;
+  --color-danger: #d94848;
+  --color-canvas: #fcfbff;
+
+  --radius-card: 1rem;
+  --radius-media: 1.5rem;
+
+  --shadow-float: 0 18px 40px -18px rgb(50 16 111 / 0.28);
+  --shadow-lift: 0 14px 30px -16px rgb(50 16 111 / 0.22);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --text-hero: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-hero--line-height: 1.03;
+  --text-hero--letter-spacing: -0.032em;
+  --text-display: clamp(2rem, 1.45rem + 2.1vw, 3rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.028em;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01' on;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink-heading;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink-heading);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-brand);
+  }
+
+  img {
+    @apply block max-w-full;
+  }
+
+  /* Browser surfaces carry the brand too */
+  html {
+    scrollbar-color: #cfc3ea transparent;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[78rem] px-5 sm:px-8;
+  }
+
+  .section {
+    @apply py-20 sm:py-24 lg:py-32;
+  }
+
+  /* Pressable feedback: instant, subtle, transform-only */
+  .pressable {
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 200ms ease,
+      color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
