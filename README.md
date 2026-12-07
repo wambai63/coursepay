@@ -2,6 +2,8 @@
 
 Course Pay is a platform for parents and students in Nigeria to find extracurricular classes (coding, arts, sports, music, languages and more), book seats for up to 5 children, and track their bookings in one place.
 
+**Repository:** https://github.com/wambai63/coursepay
+
 > Classes, lecturers, schedules and prices are sample data. Online payment is not connected yet: bookings are saved and seats are reserved, but no money is taken.
 
 ## Features
