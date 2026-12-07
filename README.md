@@ -12,7 +12,7 @@ Course Pay is a platform for parents and students in Nigeria to find extracurric
 - **Accounts:** register, sign in, and edit your profile.
 - **Dashboard:** your classes, upcoming start dates and order history.
 - **Contact form:** messages are saved for the Course Pay team.
-- **Admin API:** manage classes, view all orders and mark them paid.
+- **Admin section** (`/admin`, admins only): view and search all orders, mark them paid or completed, add/edit/delete classes and their sessions, and read contact messages.
 
 ## Tech stack
 
@@ -99,6 +99,20 @@ Open http://localhost:5173. To try the dashboard straight away, sign in with the
 - Email: `demo@coursepay.ng`
 - Password: `demo1234`
 
+## Admin access
+
+1. In `server/.env`, add the admin account you want:
+
+   ```
+   SEED_ADMIN_EMAIL=you@example.com
+   SEED_ADMIN_PASSWORD=a-strong-password
+   ```
+
+2. In the `server` folder, run `npm run seed`.
+3. Sign in on the website with that email and password, open **My Dashboard**, then **Admin**.
+
+Admin pages are also checked on the server, so a normal account can't use them even by typing the address.
+
 ## Scripts
 
 | Command | Where | What it does |
@@ -133,6 +147,7 @@ To test the API in Postman, import [server/postman/coursepay.postman_collection.
 | --- | --- |
 | `bad auth : authentication failed` | Wrong database username or password in `MONGODB_URI`. Reset the user's password in Atlas (letters and numbers only) and update `.env` |
 | Connection times out | Your IP isn't allowed. Add it under Atlas **Network Access** |
+| `querySrv ECONNREFUSED` | Your network's DNS can't look up the Atlas address. The server retries with public DNS automatically. If it still fails, turn off any VPN, try another network, or use the long `mongodb://` connection string (Atlas **Connect → Drivers**, choose an older driver version) |
 | Website says it can't reach the server | Start the API with `npm run dev:api` |
 | `Port 4000 is already in use` | Stop the other server, or change `PORT` in `.env` |
 | `Failed to resolve import` when running the website | If the project is inside OneDrive, move it to a folder outside OneDrive, delete both `node_modules` folders and run `npm install` again |

@@ -51,14 +51,16 @@ Errors are always `{ "error": "...", "field"?: "...", "issues"?: [{ field, messa
 | POST | `/api/auth/change-password` | user | `{ currentPassword, newPassword }` |
 | GET | `/api/classes` | – | Query: `q, category=STEM,Arts, age=5-8, maxPrice, duration=6,8, mode, open=1, featured=1, sort=recommended\|price-asc\|price-desc\|newest` (same as the site's URL filters) |
 | GET | `/api/classes/:idOrSlug` | – | One class |
-| POST / PUT / DELETE | `/api/classes[/:id]` | admin | Manage the catalogue |
+| POST / PUT / DELETE | `/api/classes[/:id]` | admin | Manage the catalogue. A class with bookings can't be deleted (409) |
 | POST | `/api/orders` | optional | Place a booking (guest or signed in). Prices come from the DB; seats are reserved atomically. |
 | GET | `/api/orders/mine` | user | Orders placed while signed in or with the account's email |
 | GET | `/api/orders/:reference` | owner/admin | One order |
-| GET | `/api/orders` | admin | All orders, `?page=&limit=` |
+| GET | `/api/orders` | admin | All orders. Query: `page`, `limit`, `q` (reference, parent name or email), `paymentStatus`, `bookingStatus` |
+| GET | `/api/orders/stats` | admin | Totals: orders, awaiting payment, paid revenue, seats booked |
 | PATCH | `/api/orders/:reference/status` | admin | `{ paymentStatus?, bookingStatus? }` |
 | POST | `/api/contact` | – | `{ name, email, message }` |
 | GET | `/api/contact` | admin | Messages |
+| PATCH | `/api/contact/:id` | admin | `{ handled }`: mark a message dealt with, or new again |
 
 New orders start as `paymentStatus: "awaiting"`, `bookingStatus: "reserved"`. No payment gateway is connected yet. When you add one (for example Paystack), its webhook should mark the order `paid`/`confirmed`.
 

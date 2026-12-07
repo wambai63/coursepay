@@ -4,6 +4,7 @@ import { RootLayout } from '@/layouts/RootLayout'
 import { SiteLayout } from '@/layouts/SiteLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
+import { AdminLayout } from '@/layouts/AdminLayout'
 import { ButtonLink } from '@/components/ui/Button'
 import { ErrorState } from '@/components/ui/States'
 import { GuestOnly } from './ProtectedRoute'
@@ -26,6 +27,10 @@ const MyClassesPage = lazy(() => import('@/pages/MyClassesPage'))
 const OrdersPage = lazy(() => import('@/pages/OrdersPage'))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
+const AdminOrdersPage = lazy(() => import('@/pages/admin/AdminOrdersPage'))
+const AdminClassesPage = lazy(() => import('@/pages/admin/AdminClassesPage'))
+const AdminClassFormPage = lazy(() => import('@/pages/admin/AdminClassFormPage'))
+const AdminMessagesPage = lazy(() => import('@/pages/admin/AdminMessagesPage'))
 
 function RouteError() {
   const error = useRouteError()
@@ -65,6 +70,17 @@ const siteRoutes = {
         { path: 'classes', element: <MyClassesPage /> },
         { path: 'orders', element: <OrdersPage /> },
         { path: 'profile', element: <ProfilePage /> },
+      ],
+    },
+    {
+      path: 'admin',
+      element: <AdminLayout />,
+      children: [
+        { index: true, element: <AdminOrdersPage /> },
+        { path: 'classes', element: <AdminClassesPage /> },
+        { path: 'classes/new', element: <AdminClassFormPage /> },
+        { path: 'classes/:id', element: <AdminClassFormPage /> },
+        { path: 'messages', element: <AdminMessagesPage /> },
       ],
     },
     { path: '*', element: <NotFoundPage /> },

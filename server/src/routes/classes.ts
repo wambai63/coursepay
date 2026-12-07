@@ -3,7 +3,7 @@ import type { QueryFilter, PipelineStage } from 'mongoose'
 import { Course, type CourseFields } from '../models/Course.js'
 import { Order } from '../models/Order.js'
 import { requireAdmin } from '../middleware/auth.js'
-import { notFound } from '../lib/errors.js'
+import { HttpError, notFound } from '../lib/errors.js'
 import { classQuerySchema, courseSchema } from '../lib/validation.js'
 
 export const classesRouter = Router()
@@ -102,6 +102,10 @@ classesRouter.put('/:id', requireAdmin, async (req, res) => {
 
 /** DELETE /api/classes/:id  (admin) */
 classesRouter.delete('/:id', requireAdmin, async (req, res) => {
+  // Keep order history intact: a class with bookings can't be removed
+  if (await Order.exists({ 'items.classId': req.params.id })) {
+    throw new HttpError(409, 'This class has bookings, so it can’t be deleted. Remove its sessions instead.')
+  }
   const result = await Course.deleteOne({ _id: req.params.id })
   if (!result.deletedCount) throw notFound('Class')
   res.status(204).end()

@@ -82,6 +82,8 @@ export type User = {
   email: string
   phone?: string
   accountType: AccountType
+  /** "admin" unlocks the admin section; set on the server, never by the user */
+  role?: 'user' | 'admin'
   createdAt: string
 }
 
@@ -120,4 +122,22 @@ export type Order = {
   bookingStatus: BookingStatus
   /** Seeded example orders, labelled as samples in the interface */
   sample?: boolean
+}
+
+export type ContactMessage = {
+  id: string
+  name: string
+  email: string
+  message: string
+  handled: boolean
+  createdAt: string
+}
+
+/** Totals for the admin overview (GET /api/orders/stats) */
+export type OrderStats = {
+  orders: number
+  awaiting: number
+  paidRevenue: number
+  awaitingRevenue: number
+  seats: number
 }

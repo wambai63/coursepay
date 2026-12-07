@@ -9,12 +9,12 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   return status === 'paid' ? (
     <span className={cn(base, 'bg-success/10 text-success')}>
       <CheckCircle2 className="size-3.5" aria-hidden />
-      Paid (demo)
+      Paid
     </span>
   ) : (
     <span className={cn(base, 'bg-accent/15 text-[#8a4b00]')}>
       <Hourglass className="size-3.5" aria-hidden />
-      Awaiting transfer
+      Awaiting payment
     </span>
   )
 }

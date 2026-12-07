@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
 import { Button } from '@/components/ui/Button'
 import { Input, Select } from '@/components/ui/Field'
-import { DemoNotice } from '@/components/ui/States'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { ApiError, errorMessage } from '@/lib/api'
 import { profileSchema, type ProfileValues } from '@/lib/validation'
@@ -71,8 +70,6 @@ export default function ProfilePage() {
             {...register('accountType')}
           />
         </div>
-
-        <DemoNotice className="mt-6">Profile changes are saved to this browser only.</DemoNotice>
 
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button type="button" variant="secondary" disabled={!isDirty || isSubmitting} onClick={() => reset()}>

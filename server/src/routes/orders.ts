@@ -5,7 +5,7 @@ import { Order } from '../models/Order.js'
 import { User } from '../models/User.js'
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/auth.js'
 import { HttpError, notFound } from '../lib/errors.js'
-import { createOrderSchema, orderStatusSchema } from '../lib/validation.js'
+import { adminOrdersQuerySchema, createOrderSchema, orderStatusSchema } from '../lib/validation.js'
 
 export const ordersRouter = Router()
 
@@ -118,6 +118,29 @@ ordersRouter.get('/mine', requireAuth, async (req, res) => {
   res.json(orders)
 })
 
+/** GET /api/orders/stats  (admin) — totals for the admin overview */
+ordersRouter.get('/stats', requireAdmin, async (_req, res) => {
+  const [row] = await Order.aggregate<{
+    orders: number
+    awaiting: number
+    paidRevenue: number
+    awaitingRevenue: number
+    seats: number
+  }>([
+    {
+      $group: {
+        _id: null,
+        orders: { $sum: 1 },
+        awaiting: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'awaiting'] }, 1, 0] } },
+        paidRevenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$total', 0] } },
+        awaitingRevenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'awaiting'] }, '$total', 0] } },
+        seats: { $sum: { $sum: '$items.quantity' } },
+      },
+    },
+  ])
+  res.json(row ? { ...row, _id: undefined } : { orders: 0, awaiting: 0, paidRevenue: 0, awaitingRevenue: 0, seats: 0 })
+})
+
 /** GET /api/orders/:reference — the owner or an admin */
 ordersRouter.get('/:reference', requireAuth, async (req, res) => {
   const order = await Order.findOne({ reference: req.params.reference })
@@ -130,13 +153,23 @@ ordersRouter.get('/:reference', requireAuth, async (req, res) => {
   res.json(order)
 })
 
-/** GET /api/orders  (admin) — all orders, newest first. Query: page, limit */
+/**
+ * GET /api/orders  (admin) — all orders, newest first.
+ * Query: page, limit, q (reference, parent name or email), paymentStatus, bookingStatus
+ */
 ordersRouter.get('/', requireAdmin, async (req, res) => {
-  const page = Math.max(1, Number(req.query.page) || 1)
-  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20))
+  const { page, limit, q, paymentStatus, bookingStatus } = adminOrdersQuerySchema.parse(req.query)
+  const filter: Record<string, unknown> = {}
+  if (paymentStatus) filter.paymentStatus = paymentStatus
+  if (bookingStatus) filter.bookingStatus = bookingStatus
+  if (q) {
+    // Escape regex characters so the search is treated as plain text
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+    filter.$or = [{ reference: re }, { 'parent.name': re }, { 'parent.email': re }]
+  }
   const [orders, total] = await Promise.all([
-    Order.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
-    Order.countDocuments(),
+    Order.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+    Order.countDocuments(filter),
   ])
   res.json({ orders, total, page, limit })
 })

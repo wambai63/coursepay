@@ -6,8 +6,9 @@
  *
  *   npm run seed
  *
- * Optional: set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env to create
- * (or promote) an admin account.
+ * Optional: set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env to create an
+ * admin account (or promote an existing one). Its password is set from .env
+ * every time the seed runs.
  */
 import bcrypt from 'bcryptjs'
 import { classes } from '../../../src/data/classes.ts'
@@ -18,6 +19,11 @@ import { User } from '../models/User.js'
 import { Order } from '../models/Order.js'
 import { ContactMessage } from '../models/ContactMessage.js'
 
+/**
+ * Create the account, or bring an existing one in line with these details.
+ * The password is always (re)set, so the credentials printed below always work,
+ * even if the email was registered earlier with a different password.
+ */
 async function upsertUser(input: {
   email: string
   password: string
@@ -25,10 +31,11 @@ async function upsertUser(input: {
   role: 'user' | 'admin'
   phone?: string
 }) {
+  const passwordHash = await bcrypt.hash(input.password, 12)
   const existing = await User.findOne({ email: input.email })
   if (existing) {
-    if (existing.role !== input.role) await existing.updateOne({ role: input.role })
-    return 'exists'
+    await existing.updateOne({ role: input.role, passwordHash })
+    return 'already existed: role and password updated'
   }
   await User.create({
     name: input.name,
@@ -36,7 +43,7 @@ async function upsertUser(input: {
     phone: input.phone,
     accountType: 'parent',
     role: input.role,
-    passwordHash: await bcrypt.hash(input.password, 12),
+    passwordHash,
   })
   return 'created'
 }
@@ -76,15 +83,18 @@ async function main() {
   })
   console.log(`Demo account demo@coursepay.ng / demo1234: ${demo}`)
 
-  const { SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } = process.env
-  if (SEED_ADMIN_EMAIL && SEED_ADMIN_PASSWORD) {
-    const admin = await upsertUser({
-      email: SEED_ADMIN_EMAIL.toLowerCase(),
-      password: SEED_ADMIN_PASSWORD,
-      name: 'Course Pay Admin',
-      role: 'admin',
-    })
-    console.log(`Admin account ${SEED_ADMIN_EMAIL}: ${admin}`)
+  // Trim stray spaces, which are easy to leave in .env and would make the login fail
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase()
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim()
+  if (adminEmail && adminPassword) {
+    if (adminPassword.length < 8) {
+      console.warn('Admin account skipped: SEED_ADMIN_PASSWORD must be at least 8 characters.')
+    } else {
+      const admin = await upsertUser({ email: adminEmail, password: adminPassword, name: 'Course Pay Admin', role: 'admin' })
+      console.log(`Admin account ${adminEmail}: ${admin}. Sign in with the password from SEED_ADMIN_PASSWORD.`)
+    }
+  } else {
+    console.log('No admin account: set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env, then run the seed again.')
   }
 
   await disconnectDB()

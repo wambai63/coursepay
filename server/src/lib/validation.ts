@@ -79,6 +79,16 @@ export const orderStatusSchema = z
   })
   .refine((v) => v.paymentStatus || v.bookingStatus, 'Nothing to update')
 
+export const adminOrdersQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string().trim().max(100).optional(),
+  paymentStatus: z.enum(['paid', 'awaiting']).optional(),
+  bookingStatus: z.enum(['confirmed', 'reserved', 'completed']).optional(),
+})
+
+export const contactUpdateSchema = z.object({ handled: z.boolean() })
+
 export const contactSchema = z.object({
   name: fullName,
   email,

@@ -1,9 +1,19 @@
+import dns from 'node:dns'
 import mongoose from 'mongoose'
 
 /** Hide the password when logging a connection string */
 const redact = (uri: string) => uri.replace(/\/\/([^:/]+):[^@]+@/, '//$1:****@')
 
 const DEFAULT_DB = 'coursepay'
+
+/** Public DNS used when the computer's own DNS can't look up Atlas's SRV record */
+const PUBLIC_DNS = ['8.8.8.8', '1.1.1.1']
+
+/** A failed DNS lookup of the mongodb+srv address (e.g. querySrv ECONNREFUSED) */
+const isSrvLookupError = (err: unknown) => {
+  const e = err as { syscall?: string; message?: string } | null
+  return Boolean(e && (e.syscall?.startsWith('query') || /querySrv|queryTxt/.test(e.message ?? '')))
+}
 
 /** Database name from the URI path, e.g. ".../coursepay?x=y" → "coursepay" */
 function dbNameIn(uri: string) {
@@ -46,8 +56,23 @@ export async function connectDB(uri: string) {
   // Without a database name in the URI, MongoDB writes to "test"; default to "coursepay"
   const dbName = dbNameIn(uri) || DEFAULT_DB
 
+  // Optional: DNS_SERVERS=8.8.8.8,1.1.1.1 in .env makes every lookup use those servers
+  const configured = process.env.DNS_SERVERS?.split(',').map((s) => s.trim()).filter(Boolean)
+  if (configured?.length) dns.setServers(configured)
+
+  const connect = () => mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 10_000 })
+
   try {
-    await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 10_000 })
+    try {
+      await connect()
+    } catch (err) {
+      // Some networks (home routers, ISPs, VPNs, some Windows setups) refuse the SRV
+      // lookup that mongodb+srv:// needs. Retry once with public DNS before giving up.
+      if (!uri.startsWith('mongodb+srv://') || !isSrvLookupError(err) || configured?.length) throw err
+      console.warn(`Your network's DNS couldn't look up the Atlas address; retrying with public DNS (${PUBLIC_DNS.join(', ')})...`)
+      dns.setServers(PUBLIC_DNS)
+      await connect()
+    }
   } catch (err) {
     console.error(`\nCould not connect to MongoDB at ${redact(uri)}`)
     const isAuth =
@@ -55,6 +80,10 @@ export async function connectDB(uri: string) {
     if (isAuth) {
       console.error('Atlas rejected the username or password. Things to check:')
       for (const h of authHints(uri)) console.error(`  - ${h}`)
+    } else if (isSrvLookupError(err)) {
+      console.error('The Atlas address could not be looked up, even with public DNS. Things to try:')
+      console.error('  - Turn off any VPN, or try another network (e.g. a phone hotspot).')
+      console.error('  - Use the long mongodb:// connection string instead of mongodb+srv:// (see README, Troubleshooting).')
     } else {
       console.error('Check that your IP address is allowed under Atlas > Security > Network Access.')
     }

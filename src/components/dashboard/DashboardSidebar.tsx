@@ -1,15 +1,45 @@
 import { NavLink, useNavigate } from 'react-router'
-import { BookOpen, LayoutDashboard, LogOut, Receipt, UserRound } from 'lucide-react'
+import {
+  ArrowLeft,
+  BookOpen,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Receipt,
+  ShieldCheck,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
+import { isAdmin } from '@/lib/demo'
 import { useAuth } from '@/store/auth'
 import { toast } from '@/store/toast'
 import { cn } from '@/lib/cn'
 
-export const dashboardNav = [
+export type NavItem = { to: string; label: string; icon: LucideIcon; end: boolean }
+
+export const dashboardNav: NavItem[] = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/dashboard/classes', label: 'My Classes', icon: BookOpen, end: false },
   { to: '/dashboard/orders', label: 'Orders', icon: Receipt, end: false },
   { to: '/dashboard/profile', label: 'Profile', icon: UserRound, end: false },
-] as const
+]
+
+export const adminNav: NavItem[] = [
+  { to: '/admin', label: 'Orders', icon: Receipt, end: true },
+  { to: '/admin/classes', label: 'Classes', icon: GraduationCap, end: false },
+  { to: '/admin/messages', label: 'Messages', icon: Mail, end: false },
+  { to: '/dashboard', label: 'My dashboard', icon: ArrowLeft, end: true },
+]
+
+/** The menu for a section; admins also get a link into the admin area from their dashboard */
+function useNav(section: 'dashboard' | 'admin') {
+  const user = useAuth((s) => s.user)
+  if (section === 'admin') return adminNav
+  return isAdmin(user)
+    ? [...dashboardNav, { to: '/admin', label: 'Admin', icon: ShieldCheck, end: false }]
+    : dashboardNav
+}
 
 function useSignOut() {
   const signOut = useAuth((s) => s.signOut)
@@ -22,8 +52,9 @@ function useSignOut() {
 }
 
 /** Desktop: a sticky sidebar. */
-export function DashboardSidebar() {
+export function DashboardSidebar({ section = 'dashboard' }: { section?: 'dashboard' | 'admin' }) {
   const user = useAuth((s) => s.user)
+  const nav = useNav(section)
   const onSignOut = useSignOut()
   const initials = (user?.name ?? '?')
     .split(' ')
@@ -33,7 +64,7 @@ export function DashboardSidebar() {
     .toUpperCase()
 
   return (
-    <aside aria-label="Dashboard" className="hidden lg:block">
+    <aside aria-label={section === 'admin' ? 'Admin' : 'Dashboard'} className="hidden lg:block">
       <div className="sticky top-28 rounded-[1.25rem] bg-lavender-card p-4">
         <div className="flex items-center gap-3 px-2 pb-4 pt-2">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white" aria-hidden>
@@ -41,12 +72,14 @@ export function DashboardSidebar() {
           </span>
           <div className="min-w-0">
             <p className="truncate text-base font-semibold text-ink-heading">{user?.name}</p>
-            <p className="text-sm text-muted">{user?.accountType === 'student' ? 'Student' : 'Parent or guardian'}</p>
+            <p className="text-sm text-muted">
+              {section === 'admin' ? 'Administrator' : user?.accountType === 'student' ? 'Student' : 'Parent or guardian'}
+            </p>
           </div>
         </div>
-        <nav aria-label="Dashboard sections">
+        <nav aria-label={section === 'admin' ? 'Admin sections' : 'Dashboard sections'}>
           <ul className="space-y-1">
-            {dashboardNav.map(({ to, label, icon: Icon, end }) => (
+            {nav.map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -84,12 +117,13 @@ export function DashboardSidebar() {
 }
 
 /** Phones and tablets: a compact horizontal tab bar under the page title. */
-export function DashboardMobileNav() {
+export function DashboardMobileNav({ section = 'dashboard' }: { section?: 'dashboard' | 'admin' }) {
   const onSignOut = useSignOut()
+  const nav = useNav(section)
   return (
-    <nav aria-label="Dashboard sections" className="lg:hidden">
+    <nav aria-label={section === 'admin' ? 'Admin sections' : 'Dashboard sections'} className="lg:hidden">
       <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-        {dashboardNav.map(({ to, label, icon: Icon, end }) => (
+        {nav.map(({ to, label, icon: Icon, end }) => (
           <li key={to} className="shrink-0">
             <NavLink
               to={to}
